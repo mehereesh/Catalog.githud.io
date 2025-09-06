@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My GitHub Project Catalog</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f9f9f9;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background: #24292e;
+      color: white;
+      padding: 1rem;
+      text-align: center;
+    }
+    h1 {
+      margin: 0;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1rem;
+      padding: 1.5rem;
+    }
+    .card {
+      background: white;
+      padding: 1rem;
+      border-radius: 8px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      transition: transform 0.2s;
+    }
+    .card:hover {
+      transform: translateY(-5px);
+    }
+    .card h2 {
+      font-size: 1.2rem;
+      margin: 0 0 0.5rem 0;
+    }
+    .card p {
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .meta {
+      font-size: 0.8rem;
+      margin-top: 0.5rem;
+      color: #777;
+    }
+    .link {
+      display: inline-block;
+      margin-top: 0.8rem;
+      padding: 0.4rem 0.8rem;
+      background: #0366d6;
+      color: white;
+      text-decoration: none;
+      border-radius: 5px;
+    }
+    .link:hover {
+      background: #024a9e;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>📂 My GitHub Project Catalog</h1>
+    <p>All repositories from <a href="https://github.com/mehereesh" target="_blank" style="color:#58a6ff;">@mehereesh</a></p>
+  </header>
+
+  <div class="container" id="repo-container">
+    <p>Loading repositories...</p>
+  </div>
+
+  <script>
+    async function fetchRepos() {
+      const username = "mehereesh"; // your GitHub username
+      const url = `https://api.github.com/users/${username}/repos?sort=updated`;
+
+      try {
+        const response = await fetch(url);
+        const repos = await response.json();
+
+        const container = document.getElementById("repo-container");
+        container.innerHTML = ""; // clear loading message
+
+        repos.forEach(repo => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          card.innerHTML = `
+            <h2>${repo.name}</h2>
+            <p>${repo.description || "No description available."}</p>
+            <div class="meta">⭐ ${repo.stargazers_count} | 🍴 ${repo.forks_count} | ⏱ ${new Date(repo.updated_at).toLocaleDateString()}</div>
+            <a href="${repo.html_url}" target="_blank" class="link">View on GitHub</a>
+          `;
+
+          container.appendChild(card);
+        });
+      } catch (error) {
+        console.error("Error fetching repos:", error);
+        document.getElementById("repo-container").innerHTML = "<p>⚠️ Failed to load repositories.</p>";
+      }
+    }
+
+    fetchRepos();
+  </script>
+</body>
+</html>
